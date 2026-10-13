@@ -17,39 +17,13 @@ val commonSettings = Seq(
   }
 )
 
-val dockerSettings = Seq(
-  docker / imageNames := {
-    Seq(
-      ImageName("latis/logviz:dev"),
-      ImageName("latis/logviz:latest")
-    )
-  },
-  docker / dockerfile := {
-    val mainclass = "latis.logviz.Main"
-    val jsFile = (frontend / Compile / fullLinkJSOutput).value / "main.js"
-
-    val jsFolder = "/app/js/"
-    val depClasspath = (Runtime / managedClasspath).value
-    val intClasspath = (Runtime / internalDependencyAsJars).value
-    val cp = (depClasspath ++ intClasspath).files.map { x =>
-      s"/app/${x.getName}"
-    }.mkString(":")
-
-    val entryCommand = s"exec java $$JAVA_OPTS -cp $jsFolder:$cp $mainclass"
-
-    new Dockerfile {
-      from("eclipse-temurin:17-jre-alpine")
-      expose(8080)
-      entryPoint("/bin/sh", "-c", entryCommand)
-      copy(depClasspath.files, "/app/")
-      copy(intClasspath.files, "/app/")
-      copy(jsFile, "/app/js/main.js")
-    }
-  },
-  docker / buildOptions := BuildOptions(
-    additionalArguments = Seq("--platform", "linux/amd64"),
-    pullBaseImage = BuildOptions.Pull.Always
-  )
+lazy val dockerSettings = Seq(
+  Docker / packageName := "logviz",
+  Docker / version := "dev",
+  dockerBaseImage := "eclipse-temurin:21-jre-alpine",
+  dockerBuildOptions ++= Seq("--pull", "--platform", "linux/amd64"),
+  dockerExposedPorts := Seq(8080),
+  makeBatScripts := Seq()
 )
 
 lazy val root = project
@@ -66,7 +40,8 @@ lazy val root = project
 lazy val app = project
   .in(file("modules/app"))
   .dependsOn(backend)
-  .enablePlugins(DockerPlugin)
+  .enablePlugins(JavaAppPackaging)
+  .enablePlugins(AshScriptPlugin)
   .settings(commonSettings)
   .settings(dockerSettings)
   .settings(
@@ -100,7 +75,11 @@ lazy val backend = project
       "org.http4s" %% "http4s-core" % http4sVersion,
       "org.http4s" %% "http4s-dsl" % http4sVersion,
       "org.typelevel" %% "log4cats-slf4j" % log4catsVersion
-    )
+    ),
+    Compile / resourceGenerators += Def.task {
+      val js = (frontend / Compile / fullLinkJSOutput).value / "main.js"
+      Seq(js)
+    }.taskValue
   )
 
 lazy val frontend = project
