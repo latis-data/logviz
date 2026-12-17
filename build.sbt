@@ -7,7 +7,7 @@ val circeVersion = "0.14.17"
 val fs2Version = "3.16.0"
 val http4sVersion = "0.23.39"
 val log4catsVersion = "2.8.0"
-val logbackVersion = "1.6.8"
+val logbackVersion = "1.6.9"
 val pureconfigVersion = "0.17.12"
 
 val commonSettings = Seq(
