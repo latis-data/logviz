@@ -135,26 +135,3 @@ lazy val splunk = project
       "com.github.pureconfig" %%% "pureconfig-http4s" % pureconfigVersion
     )
   )
-
-lazy val devCompile = taskKey[Unit](
-  "Compile the frontend for dev and copy to the backend resource directory"
-)
-
-devCompile := {
-  val js = (frontend / Compile / fastLinkJSOutput).value
-  val dst = (backend / Compile / resourceDirectory).value
-  IO.copyFile(js / "main.js", dst / "main.js")
-}
-
-lazy val prodCompile = taskKey[Unit](
-  "Compile the frontend for prod and copy to the backend resource directory"
-)
-
-prodCompile := {
-  val js = (frontend / Compile / fullLinkJSOutput).value
-  val dst = (backend / Compile / resourceDirectory).value
-  IO.copyFile(js / "main.js", dst / "main.js")
-}
-
-addCommandAlias("runDev", "; devCompile; app/reStart")
-addCommandAlias("runProd", "; prodCompile; app/reStart")
