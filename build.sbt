@@ -1,5 +1,5 @@
-ThisBuild / organization := "io.latis-data"
-ThisBuild / scalaVersion := "3.9.0"
+organization := "io.latis-data"
+scalaVersion := "3.9.0"
 
 val catsVersion = "2.13.0"
 val catsEffectVersion = "3.7.1"
@@ -78,7 +78,9 @@ lazy val backend = project
     ),
     Compile / resourceGenerators += Def.task {
       val js = (frontend / Compile / fullLinkJSOutput).value / "main.js"
-      Seq(js)
+      val out = (Compile / resourceManaged).value / "main.js"
+      IO.copyFile(js, out)
+      Seq(out)
     }.taskValue
   )
 
@@ -90,15 +92,15 @@ lazy val frontend = project
   .settings(
     scalaJSUseMainModuleInitializer := true,
     libraryDependencies ++= Seq(
-      "com.armanbilge" %%% "calico" % "0.2.3",
-      "org.typelevel" %%% "cats-core" % catsVersion,
-      "org.typelevel" %%% "cats-effect" % catsEffectVersion,
-      "io.circe" %%% "circe-parser" % circeVersion,
-      "co.fs2" %%% "fs2-core" % fs2Version,
-      "com.armanbilge" %%% "fs2-dom" % "0.2.1",
-      "org.http4s" %%% "http4s-circe" % http4sVersion,
-      "org.http4s" %%% "http4s-client" % http4sVersion,
-      "org.http4s" %%% "http4s-dom" % "0.2.12"
+      "com.armanbilge" %% "calico" % "0.2.3",
+      "org.typelevel" %% "cats-core" % catsVersion,
+      "org.typelevel" %% "cats-effect" % catsEffectVersion,
+      "io.circe" %% "circe-parser" % circeVersion,
+      "co.fs2" %% "fs2-core" % fs2Version,
+      "com.armanbilge" %% "fs2-dom" % "0.2.1",
+      "org.http4s" %% "http4s-circe" % http4sVersion,
+      "org.http4s" %% "http4s-client" % http4sVersion,
+      "org.http4s" %% "http4s-dom" % "0.2.12"
     )
   )
 
@@ -108,9 +110,9 @@ lazy val shared = crossProject(JSPlatform, JVMPlatform)
   .settings(commonSettings)
   .settings(
     libraryDependencies ++= Seq(
-      "io.circe" %%% "circe-core" % circeVersion,
-      "co.fs2" %%% "fs2-core" % fs2Version,
-      "org.http4s" %%% "http4s-circe" % http4sVersion
+      "io.circe" %% "circe-core" % circeVersion,
+      "co.fs2" %% "fs2-core" % fs2Version,
+      "org.http4s" %% "http4s-circe" % http4sVersion
     )
   )
 
@@ -120,18 +122,18 @@ lazy val splunk = project
   .settings(commonSettings)
   .settings(
     libraryDependencies ++= Seq(
-      "org.typelevel" %%% "cats-core" % catsVersion,
-      "org.typelevel" %%% "cats-effect" % catsEffectVersion,
-      "io.circe" %%% "circe-core" % circeVersion,
-      "io.circe" %%% "circe-generic" % circeVersion,
-      "io.circe" %%% "circe-parser" % circeVersion,
-      "co.fs2" %%% "fs2-core" % fs2Version,
-      "org.http4s" %%% "http4s-circe" % http4sVersion,
-      "org.http4s" %%% "http4s-dsl" % http4sVersion,
-      "org.http4s" %%% "http4s-ember-client" % http4sVersion,
+      "org.typelevel" %% "cats-core" % catsVersion,
+      "org.typelevel" %% "cats-effect" % catsEffectVersion,
+      "io.circe" %% "circe-core" % circeVersion,
+      "io.circe" %% "circe-generic" % circeVersion,
+      "io.circe" %% "circe-parser" % circeVersion,
+      "co.fs2" %% "fs2-core" % fs2Version,
+      "org.http4s" %% "http4s-circe" % http4sVersion,
+      "org.http4s" %% "http4s-dsl" % http4sVersion,
+      "org.http4s" %% "http4s-ember-client" % http4sVersion,
       "ch.qos.logback" % "logback-classic" % logbackVersion % Runtime,
-      "com.github.pureconfig" %%% "pureconfig-core" % pureconfigVersion,
-      "com.github.pureconfig" %%% "pureconfig-cats-effect" % pureconfigVersion,
-      "com.github.pureconfig" %%% "pureconfig-http4s" % pureconfigVersion
+      "com.github.pureconfig" %% "pureconfig-core" % pureconfigVersion,
+      "com.github.pureconfig" %% "pureconfig-cats-effect" % pureconfigVersion,
+      "com.github.pureconfig" %% "pureconfig-http4s" % pureconfigVersion
     )
   )

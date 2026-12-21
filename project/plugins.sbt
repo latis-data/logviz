@@ -1,5 +1,5 @@
 addSbtPlugin("com.github.sbt" % "sbt-native-packager" % "1.13.0")
-addSbtPlugin("io.spray" % "sbt-revolver" % "0.10.0")
+addSbtPlugin("com.indoorvivants" % "sbt-revolver" % "0.11.2")
 addSbtPlugin("org.scala-js" % "sbt-scalajs" % "1.23.0")
 addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject" % "1.4.0")
 addSbtPlugin("org.typelevel" % "sbt-tpolecat" % "0.5.7")
